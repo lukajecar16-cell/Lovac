@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="sr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lovac 2027</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lovac 2027">
+<meta name="claude:search" content="Dnevni planer za 2027. u stilu video igre. Obavljaju se zadaci, skupljaju XP poeni, nivoi i rangovi, broje čaše vode i svaki dan stiže nova poruka.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--a:#4cc9ff;--bg:#eef3fb;--p:#fff;--t:#101a33;--m:#56627f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070b1a;--p:#101831;--t:#e6eeff;--m:#93a2c8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070b1a;--p:#101831;--t:#e6eeff;--m:#93a2c8;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:500 16px/1.4 'Chakra Petch',system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+.win{background:var(--p);border:2px solid var(--a);box-shadow:0 0 16px -4px var(--a);padding:14px;margin-bottom:14px}
+h1{margin:0;font-size:26px}h2{margin:0 0 6px;font-size:18px}small{color:var(--m)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button{font:inherit;color:var(--t);background:transparent;border:2px solid var(--a);padding:8px 14px;min-height:44px}
+.bar{height:12px;border:1px solid var(--a);margin:8px 0}.bar i{display:block;height:100%;background:var(--a)}
+label{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #8883}
+label span{flex:1}input{width:24px;height:24px;accent-color:var(--a)}
+input:checked+span{text-decoration:line-through;color:var(--m)}
+</style></head><body><main>
+<div class="row" style="margin-bottom:10px"><button id="prev" aria-label="Prethodni dan">‹</button><strong id="date"></strong><button id="next" aria-label="Sledeći dan">›</button></div>
+<section class="win"><div class="row"><h1 id="rank"></h1><span id="lvl"></span></div><div class="bar"><i id="xpbar"></i></div><small id="xp"></small></section>
+<section class="win"><h2 id="theme"></h2><div id="motto"></div></section>
+<section class="win"><h2>Dnevne misije</h2><div id="list"></div></section>
+<section class="win"><h2 id="wname"></h2><small id="winfo"></small><ul id="ex" style="padding-left:18px;line-height:1.9"></ul><small>Odmor 60 sekundi između serija. Vežbaj polako i pravilno. Ako osetiš bol ili vrtoglavicu, stani.</small></section>
+<section class="win"><h2>Napitak vode</h2><div class="row"><button id="minus" aria-label="Oduzmi čašu">−</button><strong id="water"></strong><button id="plus">+1 čaša</button></div><div class="bar"><i id="wbar"></i></div></section>
+<section class="win"><h2>Glavne misije 2027</h2><p>Više kretanja i snage<br>Bliže Hristu kroz molitvu<br>Bolja osoba i manje psovki<br>Pročitati knjigu<br>Manje vremena na telefonu</p><small>Cilj je da budeš jači svaki dan, a ne savršen.</small></section>
+</main><script>
+var M=["Ustani. Novi dan je nova šansa.","Mali koraci dižu nivo.","Ne moraš biti najbolji, samo bolji nego juče.","Snaga se gradi strpljenjem.","Jedna lepa reč je kritični pogodak.","Kratka molitva, veliki mir.","Disciplina te nosi kad volja spava.","Pao si? Ustani i nastavi.","Telo ti je saveznik, hrani ga i pokreći.","Danas pomozi nekome bez nagrade.","Ćutanje ponekad pobeđuje psovku.","Uči 15 minuta i to se računa.","Zahvalnost otvara skrivena vrata.","Odmor je deo treninga.","Tvoj jedini protivnik je jučerašnji ti.","Veruj i radi.","Počni, a polet će stići.","Budi svetlo nekome danas.","Istrajnost je tvoja tajna moć.","Oprosti, i sebi i drugima.","Jedna misija po jedna.","Hrabrost je i kad kažeš: izvini.","Kreći se jer možeš.","Mirna glava pobeđuje.","Dobro delo vredi i kad ga niko ne vidi.","Tišina pred Bogom puni snagu.","Loš dan ne briše napredak.","Čuvaj reči, one ostaju.","Raduj se malim pobedama.","Lovče, kapija je otvorena. Kreni.","Ti pišeš sledeći nivo."];
+var T=[["Dan oporavka","#f6c453"],["Dan snage","#ff6b6b"],["Dan izdržljivosti","#ff9f43"],["Dan mira","#48dbb4"],["Dan hrabrosti","#b388ff"],["Dan pobede","#4cc9ff"],["Dan istraživanja","#7bd66f"]];
+var mem={},d=new Date();d.setHours(12,0,0,0);
+try{mem=JSON.parse(localStorage.getItem('lovac'))||{}}catch(e){}
+function $(i){return document.getElementById(i)}
+function key(){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function day(){return mem[key()]||(mem[key()]={q:{},w:0})}
+function save(){try{localStorage.setItem('lovac',JSON.stringify(mem))}catch(e){}}
+function quests(){var w=d.getDay(),e=w==0||w==6,q=[['wake','Ustani oko '+(e?8:7)+' h',10],['am','Jutarnja molitva',15],['teeth1','Operi zube ujutru',10],['bed','Namesti krevet',10]];
+if(!e)q.push(['school','Škola, 8–14 h',20],['b','Doručak u školi',10]);else q.push(['b','Doručak',10]);
+q.push(['l',e?'Ručak':'Ručak posle škole',10],['d','Večera u 18 h',10]);
+q.push([1,2,4,5].indexOf(w)>-1?['gym','Trening u 16:30',50]:['walk','Lagana šetnja ili istezanje',20]);
+q.push(['study','Malo učenja',35],['read','Čitaj knjigu 15 minuta',30],['phone','Telefon za zabavu najviše 2 h',40],['help','Pomozi u kući',30],['swear','Dan bez psovki',40],['good','Jedno dobro delo',20],['pm','Večernja molitva',15],['teeth2','Operi zube uveče',10],['sleep','U krevetu do 22:00',30]);q.push(['stretch','Jutarnje razgibavanje 5 min: vrat, ramena, kukovi, noge',20],['p1','Molitva u podne',15],['p2','Molitva zahvalnosti posle ručka',15],['p3','Molitva pre večere',15]);
+var r='wake stretch bed am teeth1 school b p1 l p2 study help gym walk read p3 d good phone swear pm teeth2 sleep'.split(' ');
+return q.sort(function(a,b){return r.indexOf(a[0])-r.indexOf(b[0])})}
+var W={1:['Trening nogu',['Čučnjevi 3 × 12','Iskoraci 3 × 8 po nozi','Most za zadnjicu 3 × 12','Podizanje na prste 3 × 15']],2:['Trening gornjeg dela',['Sklekovi (može na kolenima) 3 × 8','Propadanja uz stabilnu klupu 3 × 8','Supermen 3 × 10','Dodiri ramena u skleku 3 × 10']],4:['Trening stomaka i leđa',['Plank 3 × 25 sekundi','Trbušnjaci 3 × 12','Mrtva buba 3 × 8 po strani','Bočni plank 2 × 20 sekundi po strani']],5:['Celo telo i kondicija',['Jumping jacks 3 × 30 sekundi','Čučnjevi 3 × 12','Sklekovi 3 × 8','Planinar 3 × 20 sekundi','Trčanje u mestu 3 × 30 sekundi']]};
+function workout(){var w=W[d.getDay()],g=!!w,list=g?['Zagrevanje 5 min: hodanje u mestu, kruženje rukama i kukovima'].concat(w[1],['Istezanje 5 min: noge, leđa, ramena']):['Šetnja 20–30 min','Lagano istezanje 5–10 min'];
+$('wname').textContent=g?w[0]:'Dan za oporavak';$('winfo').textContent=g?'Oko 30 minuta, bez sprava, najbolje od 16:30 do 17 h':'Telo jača i dok se odmara';
+$('ex').innerHTML='';list.forEach(function(t){var li=document.createElement('li');li.textContent=t;$('ex').appendChild(li)})}
+function total(){var s=0;for(var k in mem){var o=mem[k];for(var i in o.q)s+=o.q[i];if(o.w>=8)s+=20}return s}
+function draw(){var o=day(),w=d.getDay(),n=Math.round((d-new Date(2027,0,1,12))/864e5),th=T[w];
+document.documentElement.style.setProperty('--a',th[1]);
+$('date').textContent=d.toLocaleDateString('sr-Latn-RS',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('theme').textContent=th[0];$('motto').textContent=M[((n%31)+31)%31];
+var x=total(),l=Math.floor(x/200)+1;
+$('rank').textContent='Rang '+['E','D','C','B','A','S'][Math.min(5,Math.floor((l-1)/10))];
+$('lvl').textContent='Nivo '+l;$('xpbar').style.width=(x%200)/2+'%';$('xp').textContent=(x%200)+' / 200 XP do sledećeg nivoa';
+$('list').innerHTML='';quests().forEach(function(q){var b=document.createElement('label');b.innerHTML='<input type="checkbox"><span></span><small>+'+q[2]+' XP</small>';b.children[1].textContent=q[1];var c=b.children[0];c.checked=!!o.q[q[0]];c.onchange=function(){if(c.checked)o.q[q[0]]=q[2];else delete o.q[q[0]];save();draw()};$('list').appendChild(b)});
+workout();
+$('water').textContent=o.w+' / 8 čaša'+(o.w>=8?' (+20 XP)':'');$('wbar').style.width=o.w*12.5+'%'}
+$('plus').onclick=function(){var o=day();o.w=Math.min(8,o.w+1);save();draw()};
+$('minus').onclick=function(){var o=day();o.w=Math.max(0,o.w-1);save();draw()};
+$('prev').onclick=function(){d.setDate(d.getDate()-1);draw()};
+$('next').onclick=function(){d.setDate(d.getDate()+1);draw()};
+draw();
+</script></body></html>
